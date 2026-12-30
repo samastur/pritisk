@@ -47,6 +47,48 @@ arrow keys, Home and End.
 The coloured bands follow the American Heart Association's guidance for adults.
 They are no substitute for a doctor.
 
+## Importing and exporting
+
+The **Data** page takes a file exported from Pritisk, or `pressure-data.js` or
+`pressure-data.json` from the older tool. It first shows what would happen, and
+nothing changes until you confirm.
+
+You can import the same file again after it has grown. Entries are matched by
+date and time of day, or by the exact time if they have one:
+
+- **New** entries are added.
+- **Corrections** are entries whose numbers differ from yours. The numbers in
+  the file replace them.
+- Entries that are **already here** are skipped.
+- **Clashing** entries share a date and time of day with another one, so there
+  is no telling which is right. Often one of them has a mistyped date. They are
+  left out unless you ask for them, and then become separate readings.
+- Entries that are **not usable** are listed with the reason, such as a date in
+  the future.
+
+An import never deletes a reading.
+
+**Download** gives you all your readings as JSON:
+
+```json
+{
+  "schemaVersion": 1,
+  "source": "pritisk",
+  "measurements": [
+    {
+      "date": "2027-01-05",
+      "period": "morning",
+      "measured_at": "2027-01-05T07:30:00+01:00",
+      "systolic": 121,
+      "diastolic": 79,
+      "pulse": 61
+    }
+  ]
+}
+```
+
+`measured_at` is there only when the exact time is known.
+
 ## Your time zone
 
 The time zone on the **Account** page decides which day a new reading belongs

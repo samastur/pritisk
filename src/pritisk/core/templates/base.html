@@ -19,6 +19,7 @@
       {% if user.is_authenticated %}
       <nav aria-label="{% translate 'Main' %}">
         <a href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>{% translate "Readings" %}</a>
+        <a href="{% url 'data' %}"{% if request.resolver_match.url_name == 'data' %} aria-current="page"{% endif %}>{% translate "Data" %}</a>
         <a href="{% url 'account' %}"{% if request.resolver_match.url_name == 'account' %} aria-current="page"{% endif %}>{% translate "Account" %}</a>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}

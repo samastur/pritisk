@@ -9,7 +9,7 @@ from django.http import HttpRequest
 from django.shortcuts import get_object_or_404
 from ninja import Query, Router, Status
 
-from pritisk.accounts.models import User
+from pritisk.accounts.auth import current_user
 from pritisk.readings.models import Period, Reading
 from pritisk.readings.schemas import (
     ErrorOut,
@@ -42,13 +42,6 @@ ERRORS = {frozenset({401, 403, 422}): ErrorOut}
 ERRORS_WITH_404 = {frozenset({401, 403, 404, 422}): ErrorOut}
 
 
-def _caller(request: HttpRequest) -> User:
-    """Return the user that authentication found."""
-    if not isinstance(request.user, User):
-        raise TypeError("Every endpoint here needs authentication.")
-    return request.user
-
-
 def _present(reading: Reading) -> dict[str, Any]:
     """Describe a reading as ReadingOut does."""
     return {"id": reading.pk, **reading.as_dict()}
@@ -73,7 +66,7 @@ def _numbers(payload: ReadingIn) -> Measurement:
 )
 def me(request: HttpRequest) -> dict[str, str]:
     """Return the account a token belongs to. Handy for checking a token."""
-    user = _caller(request)
+    user = current_user(request)
     return {"name": user.username, "time_zone": user.time_zone}
 
 
@@ -86,7 +79,7 @@ def list_readings(
     request: HttpRequest, filters: Query[ReadingsFilter]
 ) -> dict[str, Any]:
     """Return readings, oldest first; all of them unless filtered."""
-    readings = Reading.objects.filter(user=_caller(request)).select_related("user")
+    readings = Reading.objects.filter(user=current_user(request)).select_related("user")
     if filters.first is not None:
         readings = readings.filter(date__gte=filters.first)
     if filters.last is not None:
@@ -107,7 +100,7 @@ def create_reading(request: HttpRequest, payload: ReadingIn) -> Status:
     Sending the same numbers for the same exact time again returns the
     stored reading with status 200, so a failed request is safe to repeat.
     """
-    user = _caller(request)
+    user = current_user(request)
     moment = resolve_moment(user.zone, **_when(payload))
     reading, created = add_reading(user, moment, _numbers(payload))
     return Status(201 if created else 200, _present(reading))
@@ -120,7 +113,7 @@ def create_reading(request: HttpRequest, payload: ReadingIn) -> Status:
 )
 def get_reading(request: HttpRequest, pk: int) -> dict[str, Any]:
     """Return one reading."""
-    return _present(get_object_or_404(Reading, pk=pk, user=_caller(request)))
+    return _present(get_object_or_404(Reading, pk=pk, user=current_user(request)))
 
 
 @router.put(
@@ -132,7 +125,7 @@ def replace_reading(
     request: HttpRequest, pk: int, payload: ReadingIn
 ) -> dict[str, Any]:
     """Correct a reading. Leave out the time fields to keep its time."""
-    user = _caller(request)
+    user = current_user(request)
     reading = get_object_or_404(Reading, pk=pk, user=user)
     moment = resolve_change(reading, user.zone, **_when(payload))
     change_reading(reading, moment, _numbers(payload))
@@ -146,5 +139,5 @@ def replace_reading(
 )
 def delete_reading(request: HttpRequest, pk: int) -> Status:
     """Delete a reading for good."""
-    get_object_or_404(Reading, pk=pk, user=_caller(request)).delete()
+    get_object_or_404(Reading, pk=pk, user=current_user(request)).delete()
     return Status(204, None)

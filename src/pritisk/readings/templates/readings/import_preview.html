@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Import" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Import" %}</h1>
+<div class="stack">
+  <section class="card" aria-labelledby="summary-title">
+    <h2 id="summary-title">{% translate "Nothing has been imported yet" %}</h2>
+    <ul class="counts">
+      <li>{% blocktranslate count count=counts.new %}<strong>{{ count }}</strong> new reading{% plural %}<strong>{{ count }}</strong> new readings{% endblocktranslate %}</li>
+      <li>{% blocktranslate count count=counts.changed %}<strong>{{ count }}</strong> correction{% plural %}<strong>{{ count }}</strong> corrections{% endblocktranslate %}</li>
+      <li>{% blocktranslate with count=counts.unchanged %}<strong>{{ count }}</strong> already here{% endblocktranslate %}</li>
+      {% if clashes %}<li>{% blocktranslate with count=counts.clash %}<strong>{{ count }}</strong> clashing{% endblocktranslate %}</li>{% endif %}
+      {% if problems %}<li>{% blocktranslate with count=counts.invalid %}<strong>{{ count }}</strong> not usable{% endblocktranslate %}</li>{% endif %}
+    </ul>
+    <form method="post" action="{% url 'confirm_import' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.entries }}
+      {% if clashes %}
+      <label class="check">{{ form.keep_clashes }} <span>{{ form.keep_clashes.label }}</span></label>
+      {% endif %}
+      <div class="button-line">
+        {% if counts.new or counts.changed or clashes %}
+        <button class="button primary" type="submit">{% translate "Import" %}</button>
+        {% endif %}
+        <a class="button" href="{% url 'data' %}">{% translate "Cancel" %}</a>
+      </div>
+    </form>
+  </section>
+
+  {% if clashes %}
+  <section class="card" aria-labelledby="clashes-title">
+    <h2 id="clashes-title">{% translate "Clashing" %}</h2>
+    <p class="hint">{% translate "Several readings share a date and time of day, here or in the file, and they differ. One of them may have the wrong date. They are left out unless you tick the box above." %}</p>
+    <div class="table-wrap">
+      <table class="preview">
+        <thead><tr><th scope="col">{% translate "When" %}</th><th scope="col">{% translate "In the file" %}</th></tr></thead>
+        <tbody>
+          {% for entry in clashes %}
+          <tr>
+            <th scope="row">{% include "readings/_entry_when.html" %}</th>
+            <td>{{ entry.measurement.systolic }}/{{ entry.measurement.diastolic }}, {{ entry.measurement.pulse }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if changed %}
+  <section class="card" aria-labelledby="changed-title">
+    <h2 id="changed-title">{% translate "Corrections" %}</h2>
+    <p class="hint">{% translate "The file has other numbers for these readings. Importing replaces yours with them." %}</p>
+    <div class="table-wrap">
+      <table class="preview">
+        <thead><tr><th scope="col">{% translate "When" %}</th><th scope="col">{% translate "Now" %}</th><th scope="col">{% translate "In the file" %}</th></tr></thead>
+        <tbody>
+          {% for entry in changed %}
+          <tr>
+            <th scope="row">{% include "readings/_entry_when.html" %}</th>
+            <td>{{ entry.reading.systolic }}/{{ entry.reading.diastolic }}, {{ entry.reading.pulse }}</td>
+            <td>{{ entry.measurement.systolic }}/{{ entry.measurement.diastolic }}, {{ entry.measurement.pulse }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if problems %}
+  <section class="card" aria-labelledby="problems-title">
+    <h2 id="problems-title">{% translate "Not usable" %}</h2>
+    <p class="hint">{% translate "These entries are left out." %}</p>
+    <ul class="problems">
+      {% for problem in problems %}
+      <li>{% blocktranslate with position=problem.position %}Entry {{ position }}:{% endblocktranslate %} {{ problem.message }} <code>{{ problem.content }}</code></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

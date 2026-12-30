@@ -170,7 +170,7 @@ function renderControls(range, now, first, comparing) {
 
 function renderStatus(readings, visible, range, comparing) {
   if (!state.readings.length) {
-    setText(statusLine, "No readings yet. Add your first one above.");
+    setText(statusLine, "No readings yet. Add your first one above, or import a file on the Data page.");
   } else if (!visible.length) {
     setText(statusLine, "No readings in this period.");
   } else if (comparing) {

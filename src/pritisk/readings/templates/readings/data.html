@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Data" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Data" %}</h1>
+<div class="stack">
+  <section class="card" aria-labelledby="import-title">
+    <h2 id="import-title">{% translate "Import" %}</h2>
+    <p class="hint">{% translate "Takes a file exported from here, or pressure-data.json or pressure-data.js from the older tool. You see what would change before anything does, and nothing is ever deleted." %}</p>
+    <form class="inline-form" method="post" action="{% url 'preview_import' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% include "_field.html" with field=form.file %}
+      <button class="button primary" type="submit">{% translate "Preview" %}</button>
+    </form>
+  </section>
+  <section class="card" aria-labelledby="export-title">
+    <h2 id="export-title">{% translate "Export" %}</h2>
+    <p class="hint">{% blocktranslate count count=count %}{{ count }} reading, as a JSON file that can be imported again.{% plural %}All {{ count }} readings, as a JSON file that can be imported again.{% endblocktranslate %}</p>
+    <a class="button" href="{% url 'export' %}" download>{% translate "Download" %}</a>
+  </section>
+</div>
+{% endblock %}

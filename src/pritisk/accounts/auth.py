@@ -21,6 +21,13 @@ from pritisk.accounts.models import ApiToken, User
 from pritisk.core.errors import PritiskError
 
 
+def current_user(request: HttpRequest) -> User:
+    """Return the user, whom login_required or the API has vouched for."""
+    if not isinstance(request.user, User):
+        raise TypeError("This needs a signed-in user.")
+    return request.user
+
+
 class ApiTokenAuth(HttpBearer):
     """Accept ``Authorization: Bearer pritisk_...``."""
 

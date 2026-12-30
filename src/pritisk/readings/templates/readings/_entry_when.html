@@ -1,0 +1,1 @@
+{% load tz %}{{ entry.moment.date|date:"D, j M Y" }}, {% if entry.moment.measured_at %}{{ entry.moment.measured_at|timezone:user.zone|date:"H:i" }}{% else %}{{ entry.moment.period.label|lower }}{% endif %}
