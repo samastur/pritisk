@@ -13,7 +13,7 @@
   {% block head %}{% endblock %}
 </head>
 <body>
-  <div class="shell">
+  <div class="shell{% if not user.is_authenticated %} narrow{% endif %}">
     <header class="site-header">
       <a class="brand" href="/">Pritisk</a>
       {% if user.is_authenticated %}
@@ -26,22 +26,19 @@
           <button class="link-button" type="submit">{% translate "Sign out" %}</button>
         </form>
       </nav>
+      {% else %}
+      {% include "_theme.html" %}
       {% endif %}
     </header>
     <main>
       {% include "_messages.html" %}
       {% block content %}{% endblock %}
     </main>
+    {% if user.is_authenticated %}
     <footer class="site-footer">
-      <label class="control">
-        <span>{% translate "Theme" %}</span>
-        <select data-theme-select>
-          <option value="system">{% translate "System" %}</option>
-          <option value="light">{% translate "Light" %}</option>
-          <option value="dark">{% translate "Dark" %}</option>
-        </select>
-      </label>
+      {% include "_theme.html" %}
     </footer>
+    {% endif %}
   </div>
 </body>
 </html>

@@ -65,3 +65,24 @@ def test_a_token_can_be_revoked_on_a_phone(
             return wrap.scrollWidth <= wrap.clientWidth;
         }"""
     )
+
+
+@pytest.mark.parametrize("path", ["/login/", "/nothing-here/"])
+@pytest.mark.parametrize("width", [375, 1920])
+def test_the_header_lines_up_with_the_card_when_signed_out(
+    page: Page, live_server: LiveServer, path: str, width: int
+) -> None:
+    """The title starts at its left border, the theme ends at its right one."""
+    page.set_viewport_size({"width": width, "height": 900})
+    page.goto(f"{live_server.url}{path}")
+    card = page.locator(".card").bounding_box()
+    brand = page.get_by_role("link", name="Pritisk", exact=True).bounding_box()
+    theme = page.locator(".control", has=page.get_by_label("Theme")).bounding_box()
+    assert card and brand and theme
+    assert brand["x"] == pytest.approx(card["x"], abs=1)
+    assert theme["x"] + theme["width"] == pytest.approx(
+        card["x"] + card["width"], abs=1
+    )
+    middles = [box["y"] + box["height"] / 2 for box in (brand, theme)]
+    assert middles[0] == pytest.approx(middles[1], abs=1)
+    assert max(box["y"] + box["height"] for box in (brand, theme)) < card["y"]

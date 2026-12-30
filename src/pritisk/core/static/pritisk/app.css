@@ -115,6 +115,12 @@ select {
   padding: 20px 0 36px;
 }
 
+/* Signed-out pages: the header is as wide as the card below it. */
+.shell.narrow {
+  width: min(460px, 100% - 32px);
+  padding-top: max(20px, 8vh);
+}
+
 .site-header,
 .site-header nav,
 .site-footer {
@@ -195,6 +201,10 @@ h2 {
 .card.narrow {
   max-width: 460px;
   margin: 8vh auto 0;
+}
+
+.shell.narrow .card.narrow {
+  margin-top: 0;
 }
 
 .hint {
