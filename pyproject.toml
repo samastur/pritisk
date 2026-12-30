@@ -1,0 +1,89 @@
+[project]
+name = "pritisk"
+version = "0.1.0"
+description = "Track blood pressure and pulse over the years"
+readme = "README.md"
+requires-python = ">=3.13"
+license = { file = "LICENSE" }
+dependencies = [
+    "django~=6.1.0",
+    "django-ninja~=1.7.0",
+    "gunicorn~=26.2",
+    "whitenoise~=6.12",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs~=6.1.0",
+    "pytest~=8.4",
+    "pytest-cov~=7.0",
+    "pytest-django~=4.14",
+    "pytest-playwright~=0.9.0",
+    "pytest-xdist~=3.8",
+    "ruff~=0.16.6",
+    "ty~=0.0.78",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pritisk"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "pritisk.settings.test"
+# Browser tests need Playwright's browsers installed; run them with
+# -m browser (see docs/development.md).
+addopts = '-ra --strict-markers --strict-config -m "not browser"'
+testpaths = ["tests"]
+markers = ["browser: drives a real browser (run with -m browser)"]
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W",
+    "I",
+    "ANN",
+    "UP",
+    "B",
+    "S",
+    "C90",
+    "D1",
+    "PL",
+    "SIM",
+    "DJ",
+    "N",
+    "RUF",
+]
+# Meta classes, __str__ and friends are familiar to every Django
+# developer, and an empty __init__.py has nothing to say.
+ignore = ["D104", "D105", "D106", "D107"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.isort]
+known-first-party = ["pritisk"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests need bare asserts and literal secrets; their file names say what
+# they cover.
+"tests/*" = ["S101", "S105", "S106", "PLR2004", "PLR0913", "D100"]
+# Migrations are generated; their layout is Django's business.
+"src/pritisk/*/migrations/*" = ["D1", "E501", "RUF012"]
+# The names of these modules are fixed by Django, and so is their job.
+"**/{apps,urls,wsgi,admin,forms,models,views,managers}.py" = ["D100"]
+"src/pritisk/*/management/commands/*.py" = ["D100", "D101", "D102"]
+
+[tool.ty.src]
+include = ["src", "tests", "manage.py"]
+
+[tool.ty.environment]
+python-version = "3.13"
+python = ".venv"

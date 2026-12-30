@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Pritisk: local state, never committed
+db.sqlite3-wal
+db.sqlite3-shm
+releases.json
+backups/
+staticfiles/
+# Readings are health data. Test data is invented and lives in tests/.
+/pressure-data.js*
+/pritisk-*.json
