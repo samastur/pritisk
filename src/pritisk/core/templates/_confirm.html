@@ -1,0 +1,9 @@
+{% load i18n %}
+{# The dialog behind data-confirm; see page.js. #}
+<dialog id="confirm-dialog" aria-labelledby="confirm-question">
+  <h2 id="confirm-question" data-question></h2>
+  <form method="dialog" class="dialog-actions">
+    <button class="button" value="no" autofocus>{% translate "Cancel" %}</button>
+    <button class="button danger" value="yes">{% translate "Yes, go ahead" %}</button>
+  </form>
+</dialog>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Sign in" %}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{% translate "Sign in" %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "_field.html" with field=form.login_code %}
+    <button class="button primary" type="submit">{% translate "Sign in" %}</button>
+  </form>
+  <p class="hint">
+    {% translate "Lost your code? Whoever runs this site can give you a new one." %}
+    <a href="{% url 'admin:login' %}?next={{ next|default:'/'|urlencode }}">{% translate "Sign in with a password (administrators)" %}</a>
+  </p>
+</section>
+{% endblock %}

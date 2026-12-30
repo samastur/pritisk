@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Account" %}{% endblock %}
+{% block content %}
+<h1>{{ user.username }}</h1>
+<div class="stack">
+  <section class="card" aria-labelledby="time-zone-title">
+    <h2 id="time-zone-title">{% translate "Time zone" %}</h2>
+    <p class="hint">{% translate "Decides which day a new reading belongs to, and whether it is a morning or an evening one. Readings you already have stay as they are." %}</p>
+    <form class="inline-form" method="post" action="{% url 'set_time_zone' %}">
+      {% csrf_token %}
+      {% include "_field.html" with field=time_zone_form.time_zone %}
+      <button class="button" type="submit">{% translate "Save time zone" %}</button>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="code-title">
+    {% if user.is_staff %}
+    <h2 id="code-title">{% translate "Password" %}</h2>
+    <p class="hint">{% translate "You are an administrator, so you sign in with a password instead of a login code." %}</p>
+    <a class="button" href="{% url 'admin:password_change' %}">{% translate "Change password" %}</a>
+    <a class="button" href="{% url 'admin:index' %}">{% translate "Open the admin" %}</a>
+    {% else %}
+    <h2 id="code-title">{% translate "Login code" %}</h2>
+    <p class="hint">{% blocktranslate with when=user.login_code_created_at|date:"j F Y" %}Issued on {{ when }}. A new code signs you out everywhere except here. API tokens keep working.{% endblocktranslate %}</p>
+    <form method="post" action="{% url 'replace_login_code' %}" data-confirm="{% translate 'Replace your login code?' %}">
+      {% csrf_token %}
+      <button class="button" type="submit">{% translate "Replace login code" %}</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="tokens-title">
+    <h2 id="tokens-title">{% translate "API tokens" %}</h2>
+    <p class="hint">{% translate "A token lets another app read and change your readings. Make one for each app, so you can revoke them one by one. A token cannot sign in here." %}</p>
+    {% if tokens %}
+    <div class="table-wrap">
+      <table class="plain">
+        <thead>
+          <tr>
+            <th scope="col">{% translate "Name" %}</th>
+            <th scope="col">{% translate "Created" %}</th>
+            <th scope="col">{% translate "Last used" %}</th>
+            <th scope="col"><span class="visually-hidden">{% translate "Actions" %}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for token in tokens %}
+          <tr>
+            <th scope="row">{{ token.name }}</th>
+            <td>{{ token.created_at|date:"j M Y" }}</td>
+            <td>{{ token.last_used_at|date:"j M Y"|default:_("Never") }}</td>
+            <td>
+              <form method="post" action="{% url 'revoke_token' token.pk %}" data-confirm="{% blocktranslate with name=token.name %}Revoke “{{ name }}”? Whatever uses it stops working.{% endblocktranslate %}">
+                {% csrf_token %}
+                <button class="button danger" type="submit">{% translate "Revoke" %}<span class="visually-hidden"> {{ token.name }}</span></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+    <form class="inline-form" method="post" action="{% url 'create_token' %}">
+      {% csrf_token %}
+      {% include "_field.html" with field=token_form.name %}
+      <button class="button" type="submit">{% translate "Create token" %}</button>
+    </form>
+  </section>
+</div>
+{% include "_confirm.html" %}
+{% endblock %}

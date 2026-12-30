@@ -442,6 +442,7 @@ dependencies = [
     { name = "django" },
     { name = "django-ninja" },
     { name = "gunicorn" },
+    { name = "tzdata" },
     { name = "whitenoise" },
 ]
 
@@ -462,6 +463,7 @@ requires-dist = [
     { name = "django", specifier = "~=6.1.0" },
     { name = "django-ninja", specifier = "~=1.7.0" },
     { name = "gunicorn", specifier = "~=26.2" },
+    { name = "tzdata" },
     { name = "whitenoise", specifier = "~=6.12" },
 ]
 

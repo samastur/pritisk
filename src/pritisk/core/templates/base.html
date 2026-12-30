@@ -1,0 +1,47 @@
+{% load i18n static %}<!doctype html>
+{% get_current_language as language %}
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} – Pritisk</title>
+  <link rel="icon" href="{% static 'pritisk/icon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'pritisk/app.css' %}">
+  {# Not deferred: it sets the theme before anything is painted. #}
+  <script src="{% static 'pritisk/js/theme.js' %}"></script>
+  <script src="{% static 'pritisk/js/page.js' %}" type="module"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="shell">
+    <header class="site-header">
+      <a class="brand" href="/">Pritisk</a>
+      {% if user.is_authenticated %}
+      <nav aria-label="{% translate 'Main' %}">
+        {% block nav %}{% endblock %}
+        <a href="{% url 'account' %}"{% if request.resolver_match.url_name == 'account' %} aria-current="page"{% endif %}>{% translate "Account" %}</a>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="link-button" type="submit">{% translate "Sign out" %}</button>
+        </form>
+      </nav>
+      {% endif %}
+    </header>
+    <main>
+      {% include "_messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+      <label class="control">
+        <span>{% translate "Theme" %}</span>
+        <select data-theme-select>
+          <option value="system">{% translate "System" %}</option>
+          <option value="light">{% translate "Light" %}</option>
+          <option value="dark">{% translate "Dark" %}</option>
+        </select>
+      </label>
+      {% block footer %}{% endblock %}
+    </footer>
+  </div>
+</body>
+</html>

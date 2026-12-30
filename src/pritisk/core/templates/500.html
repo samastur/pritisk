@@ -1,0 +1,18 @@
+{% load static %}<!doctype html>
+{# Standalone: whatever broke may also break the usual layout. #}
+<html lang="en-gb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Something went wrong – Pritisk</title>
+  <link rel="stylesheet" href="{% static 'pritisk/app.css' %}">
+</head>
+<body>
+  <main class="shell">
+    <section class="card narrow">
+      <h1>Something went wrong</h1>
+      <p>The problem has been logged. Your readings are safe. <a href="/">Try again</a></p>
+    </section>
+  </main>
+</body>
+</html>

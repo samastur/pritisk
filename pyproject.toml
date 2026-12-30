@@ -9,6 +9,8 @@ dependencies = [
     "django~=6.1.0",
     "django-ninja~=1.7.0",
     "gunicorn~=26.2",
+    # Slim images can lack zones such as Europe/Ljubljana.
+    "tzdata",
     "whitenoise~=6.12",
 ]
 
@@ -64,6 +66,9 @@ select = [
 # Meta classes, __str__ and friends are familiar to every Django
 # developer, and an empty __init__.py has nothing to say.
 ignore = ["D104", "D105", "D106", "D107"]
+
+[tool.ruff.lint.flake8-annotations]
+allow-star-arg-any = true
 
 [tool.ruff.lint.mccabe]
 max-complexity = 8
