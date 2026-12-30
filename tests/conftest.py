@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 import pytest
 from django.test import Client
 
@@ -35,3 +37,11 @@ def boss_client(boss: User) -> Client:
     client = Client()
     assert client.login(username="boss", password="a-long-enough-passphrase")
     return client
+
+
+@pytest.fixture
+def now(monkeypatch: pytest.MonkeyPatch) -> datetime:
+    """Stop the clock on a winter morning: 09:00 in Ljubljana."""
+    moment = datetime(2027, 1, 5, 8, 0, tzinfo=UTC)
+    monkeypatch.setattr("django.utils.timezone.now", lambda: moment)
+    return moment

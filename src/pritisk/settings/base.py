@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "ninja",
     "pritisk.core",
     "pritisk.accounts",
+    "pritisk.readings",
 ]
 
 MIDDLEWARE = [

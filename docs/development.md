@@ -22,6 +22,7 @@ uv run python manage.py runserver
 | Lint | `uv run ruff check --fix .` |
 | Type check | `uv run ty check` |
 | All hooks | `prek run --all-files` |
+| Update the API description | `uv run python manage.py export_openapi` |
 
 ## Checks
 

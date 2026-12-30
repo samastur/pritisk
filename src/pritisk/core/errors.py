@@ -68,3 +68,4 @@ class PritiskError(Exception):
 INTERNAL_ERROR = register("PRT-CORE-0001", 500, _("An unexpected error occurred."))
 VALIDATION_ERROR = register("PRT-CORE-0002", 422, _("The submitted data is not valid."))
 NOT_FOUND = register("PRT-CORE-0003", 404, _("The requested resource does not exist."))
+MALFORMED_REQUEST = register("PRT-CORE-0004", 400, _("The request is not valid JSON."))

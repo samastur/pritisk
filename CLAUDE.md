@@ -22,6 +22,7 @@ with no build step.
 | Format and lint | `uv run ruff format . && uv run ruff check --fix .` |
 | Type check | `uv run ty check` |
 | All hooks | `prek run --all-files` |
+| Update the API description | `uv run python manage.py export_openapi` |
 
 Never invoke `python`, `pip` or `pytest` directly, always through `uv`.
 
