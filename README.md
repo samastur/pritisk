@@ -17,8 +17,9 @@ uv run python manage.py runserver
 
 ## Documentation
 
-- [User guide](docs/user-guide.md): signing in, tokens and managing accounts.
+- [User guide](docs/user-guide.md): readings, charts, importing and accounts.
 - [API](docs/api.md): adding readings from other programs.
+- [Deployment](docs/deployment.md): the server, releases and backups.
 - [Development](docs/development.md): set-up, tests and checks.
 
 ## Licence

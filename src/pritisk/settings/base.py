@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "pritisk.core",
     "pritisk.accounts",
     "pritisk.readings",
+    "pritisk.ops",
 ]
 
 MIDDLEWARE = [
@@ -73,10 +74,11 @@ TEMPLATES = [
     },
 ]
 
+_DB_PATH = Path(env_str("PRITISK_DB_PATH", str(BASE_DIR / "db.sqlite3")))
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": env_str("PRITISK_DB_PATH", str(BASE_DIR / "db.sqlite3")),
+        "NAME": str(_DB_PATH),
         "OPTIONS": {
             # WAL lets readers proceed while a write is in flight, and
             # IMMEDIATE takes the write lock up front instead of failing
@@ -86,6 +88,16 @@ DATABASES = {
         },
     },
 }
+
+# Release bookkeeping for deploys and rollbacks. The history and the
+# snapshots sit beside the database, so one folder holds everything.
+PRITISK_RELEASE = env_str("PRITISK_RELEASE", "dev")
+PRITISK_RELEASES_FILE = _DB_PATH.parent / "releases.json"
+PRITISK_BACKUP_PATH = Path(
+    env_str("PRITISK_BACKUP_PATH", str(_DB_PATH.parent / "backups"))
+)
+PRITISK_BACKUP_KEEP = env_int("PRITISK_BACKUP_KEEP", 10)
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "accounts.User"

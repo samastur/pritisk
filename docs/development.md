@@ -35,7 +35,8 @@ uv run python manage.py seed_demo demo --years 4
 ## Checks
 
 A commit runs the formatter, the linter, the type checker, a check for missing
-migrations and the test suite. CI runs the same on every push.
+migrations and the test suite, and ShellCheck looks at the shell scripts. CI runs
+the same on every push, then the browser tests, and builds and tries the image.
 
 - Warnings are errors in the test suite. Fix the cause instead of silencing
   the warning.
@@ -70,3 +71,17 @@ uv run pytest -n 4 -m browser --browser firefox
 `pritisk.settings.dev` is the default, `test` is for the suite and `prod` takes
 everything it needs from the environment. A `.env` file in the project folder
 is read if there is one; real environment variables win.
+
+## Operations
+
+`pritisk.ops` holds the management commands behind
+[deployment](deployment.md): snapshots, the history of releases and rollbacks.
+`docker/entrypoint.sh` runs them in the container and `deploy/deploy.sh` on the
+server. `tests/deploy/` runs `deploy.sh` against a stand-in for Docker.
+
+With Docker running, try the image with:
+
+```bash
+docker build -t pritisk:smoke .
+docker/smoke-test.sh pritisk:smoke
+```
