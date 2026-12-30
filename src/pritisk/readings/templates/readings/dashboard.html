@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Readings" %}{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{% static 'readings/dashboard.css' %}">
+  <script src="{% static 'readings/dashboard.js' %}" type="module"></script>
+{% endblock %}
+{% block content %}
+<h1 class="visually-hidden">{% translate "Readings" %}</h1>
+<div id="dashboard" data-api="{% url 'api-1.0.0:list_readings' %}" data-csrf-token="{{ csrf_token }}" data-time-zone="{{ user.time_zone }}" data-login-url="{% url 'login' %}">
+
+  <section class="card" aria-labelledby="add-title">
+    <h2 id="add-title">{% translate "Add a reading" %}</h2>
+    <form id="add-form" class="add-form">
+      {% include "readings/_numbers.html" with prefix="add" %}
+      <fieldset class="segmented">
+        <legend class="visually-hidden">{% translate "When" %}</legend>
+        <label><input type="radio" name="when" value="now" checked><span>{% translate "Now" %}</span></label>
+        <label><input type="radio" name="when" value="earlier"><span>{% translate "Earlier" %}</span></label>
+      </fieldset>
+      <fieldset class="when" data-earlier hidden disabled>
+        <legend class="visually-hidden">{% translate "When it was taken" %}</legend>
+        {% include "readings/_when.html" with prefix="add" %}
+      </fieldset>
+      <button class="button primary" type="submit">{% translate "Save" %}</button>
+      <p class="form-message" data-message role="status"></p>
+    </form>
+  </section>
+
+  <section class="filters" aria-label="{% translate 'What to show' %}">
+    <div class="filter-row">
+      <div class="button-row" role="group" aria-label="{% translate 'Period' %}">
+        <button class="button" type="button" data-range="30d" aria-pressed="false">{% translate "30 days" %}</button>
+        <button class="button" type="button" data-range="90d" aria-pressed="false">{% translate "90 days" %}</button>
+        <button class="button" type="button" data-range="1y" aria-pressed="false">{% translate "1 year" %}</button>
+        <button class="button" type="button" data-range="all" aria-pressed="false">{% translate "All" %}</button>
+        <button class="button" type="button" data-range="compare" aria-pressed="false">{% translate "Compare years" %}</button>
+      </div>
+      <label class="control">
+        <span>{% translate "Year" %}</span>
+        <select id="year"><option value="">–</option></select>
+      </label>
+    </div>
+    <div class="filter-row" id="dates">
+      <button class="button" type="button" id="earlier" aria-label="{% translate 'Previous period' %}">‹</button>
+      <label class="control"><span>{% translate "From" %}</span><input type="date" id="from"></label>
+      <label class="control"><span>{% translate "To" %}</span><input type="date" id="to"></label>
+      <button class="button" type="button" id="later" aria-label="{% translate 'Next period' %}">›</button>
+    </div>
+    <div class="filter-row">
+      <label class="control">
+        <span>{% translate "Time of day" %}</span>
+        <select id="period">
+          <option value="">{% translate "Both" %}</option>
+          <option value="morning">{% translate "Morning" %}</option>
+          <option value="evening">{% translate "Evening" %}</option>
+        </select>
+      </label>
+      <div class="control" id="average" role="group" aria-label="{% translate 'Weighted average' %}">
+        <label for="average-window"><span>{% translate "Average of" %}</span></label>
+        <input id="average-window" type="number" min="1" max="60" step="1" value="7">
+        <select id="average-mode" aria-label="{% translate 'Unit' %}">
+          <option value="readings">{% translate "readings" %}</option>
+          <option value="days">{% translate "days" %}</option>
+        </select>
+      </div>
+      <div class="button-row" role="group" aria-label="{% translate 'View' %}">
+        <button class="button" type="button" data-view="charts" aria-pressed="true">{% translate "Charts" %}</button>
+        <button class="button" type="button" data-view="table" aria-pressed="false">{% translate "Table" %}</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="status" id="status" role="status">{% translate "Loading your readings…" %}</p>
+
+  <dl class="summary" id="summary">
+    <div class="card"><dt>{% translate "Readings" %}</dt><dd data-tile="count">–</dd></div>
+    <div class="card"><dt>{% translate "Average blood pressure" %}</dt><dd data-tile="pressure">–</dd></div>
+    <div class="card"><dt>{% translate "Average pulse" %}</dt><dd data-tile="pulse">–</dd></div>
+    <div class="card"><dt>{% translate "Latest reading" %}</dt><dd data-tile="latest">–</dd></div>
+  </dl>
+
+  <section class="stack" id="charts" aria-label="{% translate 'Charts' %}">
+    {% translate "Systolic" as systolic %}{% include "readings/_chart.html" with key="systolic" title=systolic %}
+    {% translate "Diastolic" as diastolic %}{% include "readings/_chart.html" with key="diastolic" title=diastolic %}
+    {% translate "Pulse" as pulse %}{% include "readings/_chart.html" with key="pulse" title=pulse %}
+    <p class="hint">
+      {% translate "The bands follow the American Heart Association’s guidance for adults:" %}
+      <a href="https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings">{% translate "blood pressure categories" %}</a>,
+      <a href="https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse">{% translate "resting pulse" %}</a>.
+      {% translate "They are no substitute for a doctor." %}
+    </p>
+  </section>
+
+  <section class="card" id="table" aria-labelledby="table-title" hidden>
+    <div class="table-head">
+      <h2 id="table-title">{% translate "Measurements" %}</h2>
+      <label class="control" id="month-control">
+        <span>{% translate "Jump to" %}</span>
+        <select id="month"></select>
+      </label>
+    </div>
+    <div class="table-wrap tall" id="table-wrap" tabindex="0" role="region" aria-labelledby="table-title"></div>
+  </section>
+</div>
+
+<dialog id="edit-dialog" aria-labelledby="edit-title">
+  <h2 id="edit-title">{% translate "Edit reading" %}</h2>
+  <form id="edit-form">
+    {% include "readings/_numbers.html" with prefix="edit" %}
+    {% include "readings/_when.html" with prefix="edit" %}
+    <p class="form-message" data-message role="status"></p>
+    <div class="dialog-actions">
+      <button class="button danger" type="button" id="delete">{% translate "Delete" %}</button>
+      <button class="button" type="button" id="cancel">{% translate "Cancel" %}</button>
+      <button class="button primary" type="submit">{% translate "Save" %}</button>
+    </div>
+  </form>
+</dialog>
+{% include "_confirm.html" %}
+{% endblock %}

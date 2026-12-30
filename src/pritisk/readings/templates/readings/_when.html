@@ -1,0 +1,19 @@
+{# When a reading was taken. Takes "prefix", which keeps ids apart. #}
+{% load i18n %}
+<div class="when-fields">
+  <div class="field">
+    <label for="{{ prefix }}-date">{% translate "Date" %}</label>
+    <input id="{{ prefix }}-date" name="date" type="date" min="1900-01-01" required>
+  </div>
+  <div class="field">
+    <label for="{{ prefix }}-time">{% translate "Time, if known" %}</label>
+    <input id="{{ prefix }}-time" name="time" type="time">
+  </div>
+  <div class="field" data-period-field>
+    <label for="{{ prefix }}-period">{% translate "Time of day" %}</label>
+    <select id="{{ prefix }}-period" name="period">
+      <option value="morning">{% translate "Morning" %}</option>
+      <option value="evening">{% translate "Evening" %}</option>
+    </select>
+  </div>
+</div>

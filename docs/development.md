@@ -13,11 +13,19 @@ uv run python manage.py createsuperuser
 uv run python manage.py runserver
 ```
 
+To have something to look at, make up a few years of readings. The command
+creates the user, prints a login code and refuses to run in production:
+
+```bash
+uv run python manage.py seed_demo demo --years 4
+```
+
 ## Commands
 
 | Purpose | Command |
 |---|---|
 | Run the tests | `uv run pytest -n auto` |
+| Run the browser tests | `uv run pytest -n 4 -m browser` |
 | Format | `uv run ruff format .` |
 | Lint | `uv run ruff check --fix .` |
 | Type check | `uv run ty check` |
@@ -34,6 +42,28 @@ migrations and the test suite. CI runs the same on every push.
 - The linter rejects missing type annotations and missing docstrings.
 - Every migration must be reversible, because rolling a release back migrates
   down. A test migrates each app to zero and back.
+
+## JavaScript
+
+The JavaScript is plain ES modules, served as they are written. There is no
+build step and no package manager.
+
+- `core/static/pritisk/js/` holds what every page uses.
+- `readings/static/readings/` is the dashboard. `dates.js` and `stats.js` only
+  calculate, `charts.js` and `table.js` draw, `api.js` talks to the server and
+  `dashboard.js` ties them together.
+
+The content security policy forbids inline scripts and `style` attributes.
+
+The tests in `tests/browser/` run the modules and the pages in real browsers.
+They are left out of an ordinary run and of the commit hook, but CI runs them in
+all three engines. Install the browsers once, and again when Playwright is
+upgraded:
+
+```bash
+uv run playwright install chromium firefox webkit
+uv run pytest -n 4 -m browser --browser firefox
+```
 
 ## Settings
 

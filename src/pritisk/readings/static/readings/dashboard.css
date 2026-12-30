@@ -1,0 +1,472 @@
+#dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Adding and editing */
+
+.add-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 14px;
+  margin-top: 10px;
+}
+
+.number-fields,
+.when-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+}
+
+.add-form .field {
+  margin: 0;
+}
+
+.number-fields .field {
+  flex: 1 1 84px;
+}
+
+.number-fields input {
+  width: 100%;
+  min-width: 0;
+  font-size: 22px;
+  font-weight: 650;
+}
+
+.add-form .number-fields {
+  flex: 0 1 330px;
+}
+
+.when-fields .field {
+  flex: 1 1 130px;
+}
+
+.add-form .when-fields {
+  flex-wrap: nowrap;
+}
+
+.segmented {
+  display: inline-flex;
+}
+
+.segmented label {
+  position: relative;
+}
+
+.segmented input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--control-line);
+  background: var(--panel);
+}
+
+.segmented label:first-of-type span {
+  border-radius: 8px 0 0 8px;
+}
+
+.segmented label:last-of-type span {
+  border-inline-start: 0;
+  border-radius: 0 8px 8px 0;
+}
+
+.segmented input:checked + span,
+.button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.segmented input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.form-message {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+}
+
+.form-message:empty {
+  display: none;
+}
+
+.form-message.error {
+  color: var(--danger);
+}
+
+#edit-dialog .number-fields {
+  margin-top: 14px;
+}
+
+#delete {
+  margin-inline-end: auto;
+}
+
+/* Choosing what to show */
+
+.filters,
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.status {
+  margin: 0;
+  color: var(--muted);
+}
+
+.status.error {
+  color: var(--danger);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.summary dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.summary dd {
+  margin: 2px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.summary small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* Charts */
+
+.chart-card {
+  position: relative;
+}
+
+.chart-head,
+.table-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.chart-legends {
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.swatch {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.swatch.range,
+.swatch.band {
+  height: 11px;
+  border-radius: 3px;
+}
+
+.swatch.band {
+  border: 1px solid var(--line);
+}
+
+.swatch.range {
+  opacity: 0.35;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 300px;
+  border-radius: 6px;
+  /* Dragging sideways reads values; dragging up and down scrolls. */
+  touch-action: pan-y;
+}
+
+.chart-tooltip {
+  position: absolute;
+  z-index: 5;
+  min-width: 200px;
+  max-width: calc(100% - 16px);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.tooltip-title {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.tooltip-grid {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 3px 14px;
+}
+
+.tooltip-grid > :not(:nth-child(3n + 1)) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltip-grid .head,
+.tooltip-grid > :nth-child(3n + 1) {
+  color: var(--muted);
+}
+
+.tooltip-grid > :nth-child(3n + 2):not(.head) {
+  font-weight: 650;
+}
+
+.key {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  margin-inline-end: 6px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+/* Table */
+
+.table-wrap.tall {
+  max-height: min(68vh, 760px);
+  /* The month rows are positioned inside it. */
+  position: relative;
+}
+
+.table-wrap thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.short-name {
+  display: none;
+}
+
+.month-row th {
+  position: sticky;
+  top: 38px;
+  z-index: 1;
+  background: var(--subtle);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+  text-align: start;
+}
+
+td .button {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+td.band-elevated {
+  background: var(--elevated);
+}
+
+td.band-stage1 {
+  background: var(--stage1);
+}
+
+td.band-stage2 {
+  background: var(--stage2);
+}
+
+td.band-low {
+  background: var(--low);
+}
+
+td.band-high {
+  background: var(--high);
+}
+
+.category {
+  font-weight: 650;
+}
+
+.category.normal {
+  color: var(--normal-strong);
+}
+
+.category.elevated {
+  color: var(--elevated-strong);
+}
+
+.category.stage1 {
+  color: var(--stage1-strong);
+}
+
+.category.stage2 {
+  color: var(--stage2-strong);
+}
+
+.empty {
+  margin: 0;
+  padding: 18px;
+  color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chart-legends {
+    justify-items: start;
+  }
+
+  canvas {
+    height: 250px;
+  }
+
+  .add-form .number-fields,
+  .add-form .when {
+    flex-basis: 100%;
+  }
+
+  .add-form .when-fields {
+    flex-wrap: wrap;
+  }
+
+  .add-form .button.primary {
+    flex: 1;
+  }
+
+  .filter-row {
+    width: 100%;
+  }
+
+  #dates {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  #dates .control {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 4px;
+  }
+
+  #dates .control span {
+    display: none;
+  }
+
+  #dates input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+  }
+
+  #dates .button {
+    padding: 0 12px;
+  }
+
+  .button-row .button {
+    padding: 0 11px;
+  }
+
+  /* The category repeats what the coloured cells already say. */
+  .readings-table .category-column {
+    display: none;
+  }
+
+  .card {
+    padding: 12px;
+  }
+
+  .short-name {
+    display: inline;
+  }
+
+  /* Out of sight, but still what a screen reader says. */
+  .long-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table-wrap table {
+    font-size: 14px;
+  }
+
+  .table-wrap :is(th, td) {
+    padding: 8px 4px;
+  }
+
+  td .button {
+    padding: 0 6px;
+  }
+
+  .table-wrap thead th {
+    font-size: 12px;
+  }
+
+  .month-row th {
+    top: 34px;
+  }
+}

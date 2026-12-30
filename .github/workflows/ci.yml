@@ -39,3 +39,30 @@ jobs:
 
       - name: Run the test suite
         run: uv run pytest --cov=pritisk --cov-report=term-missing
+
+  browser:
+    name: Browser tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          enable-cache: true
+
+      - name: Install Python
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Install the browser
+        run: uv run playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Run the browser tests
+        run: uv run pytest -n auto -m browser --browser ${{ matrix.browser }}

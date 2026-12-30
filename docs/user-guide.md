@@ -14,6 +14,39 @@ browser is signed out.
 
 If you lose the code, ask whoever runs the site for a new one.
 
+## Adding a reading
+
+Type the three numbers at the top of the **Readings** page and press Enter. The
+reading is stored with the current time. Before noon it is a morning reading,
+from noon on an evening one.
+
+For an older reading choose **Earlier** and give its date. Add the time if you
+know it, otherwise say whether it was morning or evening. There can be several
+readings in one morning or evening. A reading cannot lie in the future.
+
+To correct or delete a reading, open the **Table** and choose **Edit**.
+
+## Looking at your readings
+
+Choose the last 30 days, 90 days or year, everything, a calendar year, or any
+two dates. The arrows beside the dates step to the period before or after. The
+choice is part of the page's address, so you can bookmark it.
+
+- **Time of day** limits everything on the page to mornings or evenings.
+- **Average of** sets how many readings or days the weighted average covers.
+  The newest counts most.
+- When a period holds more readings than fit on the screen, the charts show the
+  average of each week or month, and a bar from its lowest to its highest
+  value.
+- **Compare years** lays the years over each other, month by month.
+- **Table** shows the same data as numbers.
+
+Point at a chart to see the values. On a keyboard, move to a chart and use the
+arrow keys, Home and End.
+
+The coloured bands follow the American Heart Association's guidance for adults.
+They are no substitute for a doctor.
+
 ## Your time zone
 
 The time zone on the **Account** page decides which day a new reading belongs

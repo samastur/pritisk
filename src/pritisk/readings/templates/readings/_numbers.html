@@ -1,0 +1,16 @@
+{# The three numbers. Takes "prefix", which keeps ids apart. #}
+{% load i18n %}
+<div class="number-fields">
+  <div class="field">
+    <label for="{{ prefix }}-systolic">{% translate "Systolic" %}</label>
+    <input id="{{ prefix }}-systolic" name="systolic" inputmode="numeric" pattern="[0-9]{2,3}" maxlength="3" autocomplete="off" title="{% translate 'Two or three digits' %}" enterkeyhint="next" required>
+  </div>
+  <div class="field">
+    <label for="{{ prefix }}-diastolic">{% translate "Diastolic" %}</label>
+    <input id="{{ prefix }}-diastolic" name="diastolic" inputmode="numeric" pattern="[0-9]{2,3}" maxlength="3" autocomplete="off" title="{% translate 'Two or three digits' %}" enterkeyhint="next" required>
+  </div>
+  <div class="field">
+    <label for="{{ prefix }}-pulse">{% translate "Pulse" %}</label>
+    <input id="{{ prefix }}-pulse" name="pulse" inputmode="numeric" pattern="[0-9]{2,3}" maxlength="3" autocomplete="off" title="{% translate 'Two or three digits' %}" enterkeyhint="done" required>
+  </div>
+</div>

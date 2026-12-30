@@ -1,0 +1,12 @@
+{# One chart. Takes "key" and "title"; charts.js fills in the rest. #}
+<article class="card chart-card" data-chart="{{ key }}">
+  <div class="chart-head">
+    <h2>{{ title }}</h2>
+    <div class="chart-legends">
+      <div class="legend" data-series-legend></div>
+      <div class="legend" data-band-legend></div>
+    </div>
+  </div>
+  <canvas role="img" tabindex="0"></canvas>
+  <div class="chart-tooltip" hidden></div>
+</article>

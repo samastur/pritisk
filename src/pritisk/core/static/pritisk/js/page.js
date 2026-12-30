@@ -1,5 +1,7 @@
 // Small conveniences that any page can ask for with a data attribute.
 
+import { ask } from "./confirm.js";
+
 // data-copy="id": copy that element's text.
 for (const button of document.querySelectorAll("[data-copy]")) {
   button.addEventListener("click", async () => {
@@ -16,24 +18,14 @@ for (const button of document.querySelectorAll("[data-copy]")) {
 
 // data-confirm="question": ask before a form does something final.
 for (const form of document.querySelectorAll("form[data-confirm]")) {
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     if (form.dataset.confirmed) {
       return;
     }
     event.preventDefault();
-    const dialog = document.getElementById("confirm-dialog");
-    dialog.querySelector("[data-question]").textContent = form.dataset.confirm;
-    dialog.returnValue = "";
-    dialog.addEventListener(
-      "close",
-      () => {
-        if (dialog.returnValue === "yes") {
-          form.dataset.confirmed = "yes";
-          form.requestSubmit();
-        }
-      },
-      { once: true },
-    );
-    dialog.showModal();
+    if (await ask(form.dataset.confirm)) {
+      form.dataset.confirmed = "yes";
+      form.requestSubmit();
+    }
   });
 }

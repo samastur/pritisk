@@ -18,7 +18,7 @@
       <a class="brand" href="/">Pritisk</a>
       {% if user.is_authenticated %}
       <nav aria-label="{% translate 'Main' %}">
-        {% block nav %}{% endblock %}
+        <a href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>{% translate "Readings" %}</a>
         <a href="{% url 'account' %}"{% if request.resolver_match.url_name == 'account' %} aria-current="page"{% endif %}>{% translate "Account" %}</a>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
@@ -40,7 +40,6 @@
           <option value="dark">{% translate "Dark" %}</option>
         </select>
       </label>
-      {% block footer %}{% endblock %}
     </footer>
   </div>
 </body>
