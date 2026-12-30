@@ -46,3 +46,22 @@ def test_the_theme_is_remembered(cara_page: Page, live_server: LiveServer) -> No
     expect(root).to_have_attribute("data-theme", "dark")
     cara_page.goto(live_server.url)
     expect(root).to_have_attribute("data-theme", "dark")
+
+
+def test_a_token_can_be_revoked_on_a_phone(
+    cara_page: Page, live_server: LiveServer, cara: User
+) -> None:
+    """The button is on the screen, whatever the font and the name."""
+    ApiToken.issue(cara, "Shortcut on my telephone")
+    cara_page.set_viewport_size({"width": 375, "height": 800})
+    cara_page.goto(f"{live_server.url}/account/")
+    cara_page.evaluate("document.body.style.fontFamily = 'Verdana, DejaVu Sans'")
+    assert cara_page.evaluate(
+        "document.documentElement.scrollWidth <= window.innerWidth"
+    )
+    assert cara_page.evaluate(
+        """() => {
+            const wrap = document.querySelector(".table-wrap");
+            return wrap.scrollWidth <= wrap.clientWidth;
+        }"""
+    )

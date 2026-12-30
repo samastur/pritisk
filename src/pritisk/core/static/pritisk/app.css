@@ -350,6 +350,8 @@ h2 {
 /* Tables */
 
 .table-wrap {
+  /* Holds hidden labels too, which would otherwise widen the page. */
+  position: relative;
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -436,8 +438,9 @@ dialog::backdrop {
   list-style: none;
 }
 
-.preview tbody th {
+:is(.preview, .tokens) tbody th {
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .check {
@@ -470,6 +473,14 @@ dialog::backdrop {
 }
 
 @media (max-width: 480px) {
+  .tokens .created {
+    display: none;
+  }
+
+  .tokens :is(th, td) {
+    padding-inline: 8px;
+  }
+
   .site-header nav {
     column-gap: 14px;
   }
