@@ -35,8 +35,9 @@ uv run python manage.py seed_demo demo --years 4
 ## Checks
 
 A commit runs the formatter, the linter, the type checker, a check for missing
-migrations and the test suite, and ShellCheck looks at the shell scripts. CI runs
-the same on every push, then the browser tests, and builds and tries the image.
+migrations and the test suite, and ShellCheck looks at the shell scripts. CI
+runs the same on every push, then the browser tests, and builds and tries the
+image.
 
 - Warnings are errors in the test suite. Fix the cause instead of silencing
   the warning.

@@ -1,6 +1,6 @@
 // The same data as the charts, as tables.
 
-import { dayNumber, formatDayInYear, formatMonth, formatMonthName, formatWeekday } from "./dates.js";
+import { dayNumber, formatDayInMonth, formatDayInYear, formatMonth, formatMonthName, formatWeekday } from "./dates.js";
 import { show } from "./charts.js";
 import { KEYS, band, byYear, category, clock, monthStart } from "./stats.js";
 
@@ -13,16 +13,20 @@ function element(name, { text, ...properties } = {}, children = []) {
   return node;
 }
 
+// A name and a shorter one for phones; a screen reader hears only the first.
+function shortened(text, short) {
+  const spare = element("span", { text: short, className: "short-name" });
+  spare.setAttribute("aria-hidden", "true");
+  return [element("span", { text, className: "long-name" }), spare];
+}
+
 function headings(names) {
   return element("thead", {}, [
     element(
       "tr",
       {},
       names.map(({ text, short, className = "" }) =>
-        element("th", { className, scope: "col" }, [
-          element("span", { text, className: short ? "long-name" : "" }),
-          ...(short ? [element("span", { text: short, className: "short-name", ariaHidden: "true" })] : []),
-        ]),
+        element("th", { className, scope: "col" }, short ? shortened(text, short) : [text]),
       ),
     ),
   ]);
@@ -35,7 +39,7 @@ function readingRow(reading, onEdit) {
   edit.setAttribute("aria-label", `Edit ${formatWeekday(reading.day)}, ${time}`);
   edit.addEventListener("click", () => onEdit(reading));
   return element("tr", {}, [
-    element("td", { text: formatDayInYear(reading.day) }),
+    element("td", {}, shortened(formatDayInYear(reading.day), formatDayInMonth(reading.day))),
     element("td", { text: time }),
     ...KEYS.map((key) => {
       const { key: name } = band(key, reading[key]);

@@ -283,6 +283,8 @@ def test_a_phone_never_scrolls_sideways(
     Reading.objects.filter(user=cara, period="morning").update(measured_at=None)
     cara_page.set_viewport_size({"width": 375, "height": 800})
     _open(cara_page, live_server)
+    # As wide as fonts for reading get, so that any phone's will fit.
+    cara_page.evaluate("document.body.style.fontFamily = 'Verdana, DejaVu Sans'")
     cara_page.get_by_role("button", name=view, exact=True).click()
     cara_page.get_by_role("radio", name="Earlier").check()
     assert cara_page.evaluate(

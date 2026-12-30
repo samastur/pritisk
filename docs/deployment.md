@@ -49,8 +49,9 @@ attempts itself.
 This lets a pushed tag deploy itself. Without it, you can still run `deploy` on
 the server by hand.
 
-1. On the server, make a key with `ssh-keygen -t ed25519 -N '' -f pritisk-deploy`
-   and add the public half to `~/.ssh/authorized_keys`, tied to the script:
+1. On the server, make a key with
+   `ssh-keygen -t ed25519 -N '' -f pritisk-deploy` and add the public half to
+   `~/.ssh/authorized_keys`, tied to the script:
 
    ```
    command="/srv/pritisk/deploy --ssh",restrict ssh-ed25519 AAAA... github

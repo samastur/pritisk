@@ -44,8 +44,9 @@ export const formatWeekday = formatter({
   month: "short",
   year: "numeric",
 });
-// For places where the year is given nearby.
+// For places where the rest of the date is given nearby.
 export const formatDayInYear = formatter({ weekday: "short", day: "numeric", month: "short" });
+export const formatDayInMonth = formatter({ weekday: "short", day: "numeric" });
 export const formatMonth = formatter({ month: "long", year: "numeric" });
 export const formatMonthName = formatter({ month: "long" });
 const formatShortDay = formatter({ day: "numeric", month: "short" });
