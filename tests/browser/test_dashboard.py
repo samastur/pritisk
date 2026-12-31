@@ -31,8 +31,16 @@ def _open(page: Page, live_server: LiveServer, query: str = "") -> None:
     expect(page.locator("#status")).not_to_contain_text("Loading")
 
 
+def _open_form(page: Page) -> None:
+    """Unfold the form for adding a reading, which starts closed."""
+    expect(page.locator("#add-form")).to_be_hidden()
+    page.locator("#add > summary").click()
+    expect(page.locator("#add-form")).to_be_visible()
+
+
 def _fill(page: Page, systolic: int, diastolic: int, pulse: int) -> None:
     """Type three numbers into the form for adding a reading."""
+    _open_form(page)
     form = page.locator("#add-form")
     form.get_by_label("Systolic").fill(str(systolic))
     form.get_by_label("Diastolic").fill(str(diastolic))
@@ -286,6 +294,7 @@ def test_a_phone_never_scrolls_sideways(
     # As wide as fonts for reading get, so that any phone's will fit.
     cara_page.evaluate("document.body.style.fontFamily = 'Verdana, DejaVu Sans'")
     cara_page.get_by_role("button", name=view, exact=True).click()
+    _open_form(cara_page)
     cara_page.get_by_role("radio", name="Earlier").check()
     assert cara_page.evaluate(
         "document.documentElement.scrollWidth <= window.innerWidth"

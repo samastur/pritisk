@@ -9,8 +9,8 @@
 <h1 class="visually-hidden">{% translate "Readings" %}</h1>
 <div id="dashboard" data-api="{% url 'api-1.0.0:list_readings' %}" data-csrf-token="{{ csrf_token }}" data-time-zone="{{ user.time_zone }}" data-login-url="{% url 'login' %}">
 
-  <section class="card" aria-labelledby="add-title">
-    <h2 id="add-title">{% translate "Add a reading" %}</h2>
+  <details class="card add-card" id="add">
+    <summary><h2>{% translate "Add a reading" %}</h2></summary>
     <form id="add-form" class="add-form">
       {% include "readings/_numbers.html" with prefix="add" %}
       <fieldset class="segmented">
@@ -25,7 +25,7 @@
       <button class="button primary" type="submit">{% translate "Save" %}</button>
       <p class="form-message" data-message role="status"></p>
     </form>
-  </section>
+  </details>
 
   <section class="filters" aria-label="{% translate 'What to show' %}">
     <div class="filter-row">

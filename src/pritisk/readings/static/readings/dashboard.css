@@ -13,6 +13,24 @@ fieldset {
 
 /* Adding and editing */
 
+/* The summary fills the closed card, so that all of it can be clicked. */
+.card.add-card {
+  padding: 0;
+}
+
+.add-card > summary {
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+.add-card > summary h2 {
+  display: inline;
+}
+
+.add-card > .add-form {
+  padding: 0 16px 16px;
+}
+
 .add-form {
   display: flex;
   flex-wrap: wrap;

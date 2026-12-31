@@ -16,9 +16,9 @@ If you lose the code, ask whoever runs the site for a new one.
 
 ## Adding a reading
 
-Type the three numbers at the top of the **Readings** page and press Enter. The
-reading is stored with the current time. Before noon it is a morning reading,
-from noon on an evening one.
+Open **Add a reading** at the top of the **Readings** page, type the three
+numbers and press Enter. The reading is stored with the current time. Before
+noon it is a morning reading, from noon on an evening one.
 
 For an older reading choose **Earlier** and give its date. Add the time if you
 know it, otherwise say whether it was morning or evening. There can be several
