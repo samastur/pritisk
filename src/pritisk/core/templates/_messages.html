@@ -1,6 +1,8 @@
+{# Messages for the user. A page that shows some itself names their tag in "elsewhere". #}
 {% load i18n %}
 {% for message in messages %}
-  {% if "secret" in message.tags %}
+  {% if elsewhere and elsewhere in message.tags %}
+  {% elif "secret" in message.tags %}
   <section class="card secret" aria-labelledby="secret-title">
     {% if "login-code" in message.tags %}
     <h2 id="secret-title">{% translate "Your new login code" %}</h2>
@@ -9,10 +11,7 @@
     <h2 id="secret-title">{% translate "Your new API token" %}</h2>
     <p>{% translate "Copy it to the app that will use it now. It will not be shown again." %}</p>
     {% endif %}
-    <div class="secret-row">
-      <output id="secret-value">{{ message }}</output>
-      <button class="button" type="button" data-copy="secret-value" data-copied="{% translate 'Copied' %}">{% translate "Copy" %}</button>
-    </div>
+    {% include "_secret.html" with secret=message %}
   </section>
   {% else %}
   <p class="notice {{ message.level_tag }}" role="status">{{ message }}</p>

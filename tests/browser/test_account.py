@@ -24,7 +24,9 @@ def test_a_token_is_revoked_only_after_a_yes(
     cara_page.goto(f"{live_server.url}/account/")
     cara_page.get_by_label("What will use it?").fill("Watch")
     cara_page.get_by_role("button", name="Create token").click()
-    expect(cara_page.locator("#secret-value")).to_contain_text(ApiToken.PREFIX)
+    secret = cara_page.locator("#tokens #secret-value")
+    expect(secret).to_contain_text(ApiToken.PREFIX)
+    expect(secret).to_be_in_viewport()
 
     cara_page.get_by_role("button", name="Revoke Watch").click()
     dialog = cara_page.locator("#confirm-dialog")

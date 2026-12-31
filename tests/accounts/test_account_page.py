@@ -93,6 +93,18 @@ def test_creating_a_token(ana_client: Client, ana: User) -> None:
     assert token.token_hash == ApiToken.hash_token(_secret(page))
 
 
+def test_a_new_token_is_shown_among_the_tokens(ana_client: Client) -> None:
+    """Once, in the section the browser is sent to, and never again."""
+    response = ana_client.post("/account/tokens/", {"name": "Watch"})
+    assert response.headers["Location"] == "/account/#tokens"
+    page = ana_client.get("/account/").content.decode()
+    before, tokens = page.split('id="tokens"')
+    assert ApiToken.PREFIX not in before
+    assert tokens.count(ApiToken.PREFIX) == 1
+    assert _secret(tokens).startswith(ApiToken.PREFIX)
+    assert "secret-value" not in ana_client.get("/account/").content.decode()
+
+
 def test_a_token_needs_a_name(ana_client: Client, ana: User) -> None:
     """Otherwise nobody would know which one to revoke."""
     assert ana_client.post("/account/tokens/", {"name": " "}).status_code == 422

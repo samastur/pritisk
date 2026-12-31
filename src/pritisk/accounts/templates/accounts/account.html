@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% block title %}{% translate "Account" %}{% endblock %}
+{% block messages %}{% include "_messages.html" with elsewhere="api-token" %}{% endblock %}
 {% block content %}
 <h1>{{ user.username }}</h1>
 <div class="stack">
@@ -30,9 +31,18 @@
     {% endif %}
   </section>
 
-  <section class="card" aria-labelledby="tokens-title">
+  <section class="card" id="tokens" aria-labelledby="tokens-title">
     <h2 id="tokens-title">{% translate "API tokens" %}</h2>
     <p class="hint">{% translate "A token lets another app read and change your readings. Make one for each app, so you can revoke them one by one. A token cannot sign in here." %}</p>
+    {% for message in messages %}
+    {% if "api-token" in message.tags %}
+    <section class="secret" aria-labelledby="secret-title">
+      <h3 id="secret-title">{% translate "Your new API token" %}</h3>
+      <p>{% translate "Copy it to the app that will use it now. It will not be shown again." %}</p>
+      {% include "_secret.html" with secret=message %}
+    </section>
+    {% endif %}
+    {% endfor %}
     {% if tokens %}
     <div class="table-wrap">
       <table class="plain tokens">

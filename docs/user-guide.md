@@ -99,7 +99,8 @@ readings you already have.
 
 A token lets another app read and change your readings. Make one for each app
 on the **Account** page and copy it straight away, because it is shown only
-once. Revoking a token cuts off that app and nothing else.
+once, above the list of tokens. Revoking a token cuts off that app and nothing
+else.
 
 A token cannot sign in to the site, and it can neither make other tokens nor
 change your login code.

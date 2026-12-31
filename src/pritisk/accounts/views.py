@@ -6,6 +6,7 @@ from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_safe
@@ -91,7 +92,8 @@ def create_token(request: HttpRequest) -> HttpResponse:
         return _render_account(request, token_form=form, status=422)
     raw = ApiToken.issue(current_user(request), form.cleaned_data["name"])[1]
     messages.success(request, raw, extra_tags="secret api-token")
-    return redirect("account")
+    # The token is shown among the others, which can be below the fold.
+    return redirect(f"{reverse('account')}#tokens")
 
 
 @login_required
