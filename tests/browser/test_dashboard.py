@@ -52,6 +52,18 @@ def _count(page: Page) -> str:
     return page.locator("[data-tile=count]").inner_text()
 
 
+def _drag(page: Page, start: float, end: float) -> None:
+    """Drag across the first chart, between two shares of its width."""
+    canvas = page.locator("[data-chart=systolic] canvas")
+    canvas.scroll_into_view_if_needed()
+    box = canvas.bounding_box()
+    assert box
+    y = box["y"] + box["height"] / 2
+    page.mouse.move(box["x"] + start * box["width"], y)
+    page.mouse.down()
+    page.mouse.move(box["x"] + end * box["width"], y, steps=5)
+
+
 def test_adding_a_reading_taken_now(
     cara_page: Page, live_server: LiveServer, cara: User
 ) -> None:
@@ -243,6 +255,68 @@ def test_reading_values_off_a_chart(
     expect(tooltip).to_contain_text("111")
     cara_page.keyboard.press("Escape")
     expect(tooltip).to_be_hidden()
+
+
+@pytest.mark.parametrize(("start", "end"), [(0.5, 1.03), (0.995, 0.5)])
+def test_zooming_in_and_out(
+    cara_page: Page, live_server: LiveServer, cara: User, start: float, end: float
+) -> None:
+    """A drag either way, even past the edge, selects; a period button resets."""
+    today = _today(cara)
+    _add(cara, today - timedelta(days=300))
+    _add(cara, today - timedelta(days=20))
+    _open(cara_page, live_server)
+    _drag(cara_page, start, end)
+    tooltip = cara_page.locator("[data-chart=systolic] .chart-tooltip")
+    expect(tooltip).to_contain_text(" to ")
+    assert _count(cara_page) == "2"
+    cara_page.mouse.up()
+
+    expect(cara_page.locator("[data-tile=count]")).to_have_text("1")
+    expect(cara_page.locator("#to")).to_have_value(today.isoformat())
+    first = date.fromisoformat(cara_page.locator("#from").input_value())
+    assert 170 < (today - first).days < 200
+    expect(cara_page).to_have_url(re.compile(f"from={first}&to={today}"))
+
+    cara_page.get_by_role("button", name="1 year", exact=True).click()
+    expect(cara_page.locator("[data-tile=count]")).to_have_text("2")
+
+
+def test_a_click_or_an_abandoned_drag_does_not_zoom(
+    cara_page: Page, live_server: LiveServer, cara: User
+) -> None:
+    """Only a finished drag changes the period."""
+    _add(cara, _today(cara) - timedelta(days=20))
+    _open(cara_page, live_server)
+    before = cara_page.locator("#from").input_value()
+    tooltip = cara_page.locator("[data-chart=systolic] .chart-tooltip")
+
+    _drag(cara_page, 0.5, 0.501)
+    cara_page.mouse.up()
+    expect(tooltip).to_contain_text("121")
+    expect(cara_page.locator("#from")).to_have_value(before)
+
+    _drag(cara_page, 0.3, 0.7)
+    expect(tooltip).to_contain_text(" to ")
+    cara_page.keyboard.press("Escape")
+    expect(tooltip).to_be_hidden()
+    cara_page.mouse.up()
+    expect(cara_page.locator("#from")).to_have_value(before)
+
+
+def test_compared_years_cannot_be_zoomed(
+    cara_page: Page, live_server: LiveServer, cara: User
+) -> None:
+    """Their axis has months of many years, not days."""
+    _add(cara, date(2024, 6, 1))
+    _open(cara_page, live_server, "?range=compare")
+    expect(cara_page.locator("#zoom-hint")).to_be_hidden()
+    _drag(cara_page, 0.2, 0.8)
+    cara_page.mouse.up()
+    expect(cara_page.get_by_role("button", name="Compare years")).to_have_attribute(
+        "aria-pressed", "true"
+    )
+    assert _count(cara_page) == "1"
 
 
 def test_mornings_only(cara_page: Page, live_server: LiveServer, cara: User) -> None:

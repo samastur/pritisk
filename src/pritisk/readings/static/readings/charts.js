@@ -3,7 +3,7 @@
 // A "scene" says what to draw and is made by scene() or compareScene(). All
 // three charts show the same scene, each its own number from it.
 
-import { formatMonthName, timeTicks, dayNumber } from "./dates.js";
+import { dayNumber, formatDay, formatMonthName, isoDate, timeTicks } from "./dates.js";
 import { BANDS, KEYS, byYear, chooseUnit, condense, readingTitle } from "./stats.js";
 
 const NAMES = { systolic: "Systolic", diastolic: "Diastolic", pulse: "Pulse" };
@@ -12,6 +12,8 @@ const PADDING = { left: 44, right: 14, top: 24, bottom: 34 };
 const YEAR_COLOURS = 8;
 // A line across a longer silence, in days, would invent readings.
 const LONGEST_GAP = { reading: 30, week: 45, month: 100 };
+// In pixels. Anything shorter is a click by an unsteady hand.
+const SHORTEST_DRAG = 6;
 
 const number = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
 export const show = (value) => number.format(value);
@@ -22,7 +24,13 @@ export function scene(readings, averages, { from, to }, width) {
   const last = dayNumber(to) + 1;
   const plotWidth = width - PADDING.left - PADDING.right;
   const unit = chooseUnit(readings.length, last - first, plotWidth);
-  const shared = { unit, first, last, ticks: timeTicks(first, last - 1, plotWidth) };
+  const shared = {
+    unit,
+    first,
+    last,
+    zoomable: true,
+    ticks: timeTicks(first, last - 1, plotWidth),
+  };
 
   if (unit === "reading") {
     const series = (values) => (key) =>
@@ -165,23 +173,27 @@ function bandLabel({ label, min, max }, key) {
 }
 
 export class Chart {
-  constructor(card) {
+  // onSelect gets the { from, to } that was dragged across.
+  constructor(card, onSelect) {
     this.key = card.dataset.chart;
     this.canvas = card.querySelector("canvas");
     this.tooltip = card.querySelector(".chart-tooltip");
     this.seriesLegend = card.querySelector("[data-series-legend]");
+    this.onSelect = onSelect;
     this.scene = null;
     this.active = -1;
+    this.drag = null;
 
     card.querySelector("[data-band-legend]").append(
       ...BANDS[this.key].map((item) =>
         legendItem({ label: bandLabel(item, this.key), colour: `--${item.key}`, kind: "band" }),
       ),
     );
-    this.canvas.addEventListener("pointermove", (event) => this.point(event));
-    this.canvas.addEventListener("pointerdown", (event) => this.point(event));
+    this.canvas.addEventListener("pointermove", (event) => this.move(event));
+    this.canvas.addEventListener("pointerdown", (event) => this.press(event));
+    this.canvas.addEventListener("pointerup", () => this.release());
     this.canvas.addEventListener("pointerleave", () => this.activate(-1));
-    this.canvas.addEventListener("pointercancel", () => this.activate(-1));
+    this.canvas.addEventListener("pointercancel", () => this.cancel());
     this.canvas.addEventListener("blur", () => this.activate(-1));
     this.canvas.addEventListener("keydown", (event) => this.step(event));
   }
@@ -193,13 +205,72 @@ export class Chart {
   show(newScene, summary) {
     this.scene = newScene;
     this.active = -1;
+    this.drag = null;
+    this.canvas.classList.toggle("zoomable", Boolean(newScene.zoomable));
     this.seriesLegend.replaceChildren(...newScene.legend.map(legendItem));
     this.canvas.setAttribute("aria-label", `${NAMES[this.key]}. ${summary}`);
     this.draw();
   }
 
+  position(event) {
+    return event.clientX - this.canvas.getBoundingClientRect().left;
+  }
+
+  press(event) {
+    this.point(event);
+    // A finger dragged sideways reads values.
+    if (this.scene?.zoomable && event.pointerType !== "touch" && event.button === 0) {
+      const x = this.position(event);
+      this.drag = { start: x, end: x };
+      // Keeps the drag going outside the canvas.
+      this.canvas.setPointerCapture(event.pointerId);
+    }
+  }
+
+  move(event) {
+    if (this.drag) {
+      this.drag.end = this.position(event);
+      this.draw();
+    } else {
+      this.point(event);
+    }
+  }
+
+  release() {
+    const { selection } = this;
+    this.drag = null;
+    if (selection) {
+      this.onSelect({ from: isoDate(selection.first), to: isoDate(selection.last) });
+    }
+  }
+
+  cancel() {
+    this.drag = null;
+    this.active = -1;
+    this.draw();
+  }
+
+  // The first and last day dragged across, or null.
+  get selection() {
+    if (!this.drag || Math.abs(this.drag.end - this.drag.start) < SHORTEST_DRAG) {
+      return null;
+    }
+    const [first, last] = [this.drag.start, this.drag.end]
+      .toSorted((a, b) => a - b)
+      .map((x) => this.day(x));
+    return { first, last };
+  }
+
+  // The day drawn at a place, or the nearest one there is.
+  day(x) {
+    const { first, last } = this.scene;
+    const width = this.width - PADDING.left - PADDING.right;
+    const day = Math.floor(first + ((x - PADDING.left) / width) * (last - first));
+    return Math.min(last - 1, Math.max(first, day));
+  }
+
   point(event) {
-    const x = event.clientX - this.canvas.getBoundingClientRect().left;
+    const x = this.position(event);
     const stops = this.scene?.stops ?? [];
     let nearest = -1;
     stops.forEach((stop, index) => {
@@ -214,6 +285,11 @@ export class Chart {
   }
 
   step(event) {
+    if (event.key === "Escape" && this.drag) {
+      event.preventDefault();
+      this.cancel();
+      return;
+    }
     const count = this.scene?.stops.length ?? 0;
     const last = count - 1;
     const target = {
@@ -272,7 +348,11 @@ export class Chart {
     this.drawBackground();
     this.drawRanges(ranges);
     lines.forEach((line) => this.drawLine(line));
-    this.drawActive(lines);
+    if (this.selection) {
+      this.drawSelection(this.selection);
+    } else {
+      this.drawActive(lines);
+    }
   }
 
   drawBackground() {
@@ -363,6 +443,26 @@ export class Chart {
     this.context.fill();
   }
 
+  // Whole days, just as they will be zoomed in on.
+  drawSelection({ first, last }) {
+    const { context } = this;
+    const [left, right] = [this.x(first), this.x(last + 1)];
+    const bottom = this.y(this.scale.min);
+    context.save();
+    context.fillStyle = colour("--accent");
+    context.globalAlpha = 0.25;
+    context.fillRect(left, PADDING.top, right - left, bottom - PADDING.top);
+    context.globalAlpha = 1;
+    context.strokeStyle = colour("--accent-strong");
+    context.lineWidth = 1;
+    this.stroke([left, PADDING.top], [left, bottom]);
+    this.stroke([right, PADDING.top], [right, bottom]);
+    context.restore();
+    this.tooltip.hidden = false;
+    this.tooltip.replaceChildren(this.tooltipTitle(`${formatDay(first)} to ${formatDay(last)}`));
+    this.placeTooltip(this.drag.end < this.drag.start ? left : right);
+  }
+
   drawActive(lines) {
     const stop = this.scene.stops[this.active];
     const rows = stop?.rows(this.key) ?? [];
@@ -390,10 +490,15 @@ export class Chart {
     this.placeTooltip(this.x(stop.x));
   }
 
-  fillTooltip(stop, rows) {
+  tooltipTitle(text) {
     const title = document.createElement("p");
     title.className = "tooltip-title";
-    title.textContent = stop.title;
+    title.textContent = text;
+    return title;
+  }
+
+  fillTooltip(stop, rows) {
+    const title = this.tooltipTitle(stop.title);
     const grid = document.createElement("div");
     grid.className = "tooltip-grid";
     const cell = (text, className = "") => {

@@ -44,6 +44,11 @@ choice is part of the page's address, so you can bookmark it.
 Point at a chart to see the values. On a keyboard, move to a chart and use the
 arrow keys, Home and End.
 
+To zoom in, drag across the days you are interested in with a mouse or a
+trackpad. Escape abandons the drag. To zoom out, choose a period again, such as
+**1 year**, which is what the page starts with. On a touch screen a drag reads
+the values, so set the two dates instead. **Compare years** cannot be zoomed.
+
 The coloured bands follow the American Heart Association's guidance for adults.
 They are no substitute for a doctor.
 

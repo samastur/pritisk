@@ -29,7 +29,9 @@ const STORAGE_KEY = "pritisk.dashboard";
 const page = document.getElementById("dashboard");
 const byId = (id) => document.getElementById(id);
 const api = new Api(page.dataset);
-const charts = [...document.querySelectorAll("[data-chart]")].map((card) => new Chart(card));
+const charts = [...document.querySelectorAll("[data-chart]")].map(
+  (card) => new Chart(card, setRange),
+);
 const addForm = byId("add-form");
 const editForm = byId("edit-form");
 const editDialog = byId("edit-dialog");
@@ -133,6 +135,7 @@ function render() {
       : scene(visible, averages, range, charts[0].width);
     charts.forEach((chart) => chart.show(drawing, statusLine.textContent));
     byId("average").hidden = drawing.unit !== "reading";
+    byId("zoom-hint").hidden = comparing;
   }
 }
 

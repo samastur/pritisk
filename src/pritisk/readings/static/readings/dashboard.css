@@ -255,6 +255,19 @@ canvas {
   border-radius: 6px;
   /* Dragging sideways reads values; dragging up and down scrolls. */
   touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+canvas.zoomable {
+  cursor: crosshair;
+}
+
+/* A finger reads values instead of zooming. */
+@media not all and (any-pointer: fine) {
+  .zoom-hint {
+    display: none;
+  }
 }
 
 .chart-tooltip {

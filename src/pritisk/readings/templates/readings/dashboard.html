@@ -84,6 +84,7 @@
     {% translate "Systolic" as systolic %}{% include "readings/_chart.html" with key="systolic" title=systolic %}
     {% translate "Diastolic" as diastolic %}{% include "readings/_chart.html" with key="diastolic" title=diastolic %}
     {% translate "Pulse" as pulse %}{% include "readings/_chart.html" with key="pulse" title=pulse %}
+    <p class="hint zoom-hint" id="zoom-hint">{% translate "Drag across a chart to zoom in on those days. The period buttons, such as “1 year”, zoom out again." %}</p>
     <p class="hint">
       {% translate "The bands follow the American Heart Association’s guidance for adults:" %}
       <a href="https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings">{% translate "blood pressure categories" %}</a>,
