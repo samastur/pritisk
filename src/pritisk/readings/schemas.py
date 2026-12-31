@@ -46,7 +46,11 @@ class ReadingIn(Schema):
         ),
     )
     date: dt.date | None = Field(
-        None, description="The day, when the exact time is not known. Needs period."
+        None,
+        description=(
+            "The day, when the exact time is not known. Needs period, and the "
+            "time is taken to be 08:00 for morning or 20:00 for evening."
+        ),
     )
     period: Period | None = Field(
         None,
@@ -72,7 +76,10 @@ class ReadingOut(Schema):
     date: dt.date
     period: Period
     measured_at: AwareDatetime | None = Field(
-        description="In the user's time zone, or null if only the date is known."
+        description=(
+            "In the user's time zone. Null only for old readings that were "
+            "stored without a time."
+        )
     )
     systolic: int
     diastolic: int

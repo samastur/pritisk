@@ -1,1 +1,2 @@
-{% load tz %}{{ entry.moment.date|date:"D, j M Y" }}, {% if entry.moment.measured_at %}{{ entry.moment.measured_at|timezone:user.zone|date:"H:i" }}{% else %}{{ entry.moment.period.label|lower }}{% endif %}
+{# A match keeps its own time, so a time that was only assumed is not shown. #}
+{% load tz %}{{ entry.moment.date|date:"D, j M Y" }}, {% if entry.reading and entry.time_assumed %}{{ entry.moment.period.label|lower }}{% else %}{{ entry.moment.measured_at|timezone:user.zone|date:"H:i" }}{% endif %}

@@ -21,8 +21,10 @@ numbers and press Enter. The reading is stored with the current time. Before
 noon it is a morning reading, from noon on an evening one.
 
 For an older reading choose **Earlier** and give its date. Add the time if you
-know it, otherwise say whether it was morning or evening. There can be several
-readings in one morning or evening. A reading cannot lie in the future.
+know it, otherwise say whether it was morning or evening: the time is then
+taken to be 08:00 or 20:00, or the current time if that is still to come. There
+can be several readings in one morning or evening, but two with the same time
+and numbers are stored once. A reading cannot lie in the future.
 
 To correct or delete a reading, open the **Table** and choose **Edit**.
 
@@ -61,7 +63,9 @@ nothing changes until you confirm.
 You can import the same file again after it has grown. Entries are matched by
 date and time of day, or by the exact time if they have one:
 
-- **New** entries are added.
+- **New** entries are added. Those without a time get 08:00 or 20:00, as when
+  you [add a reading](#adding-a-reading) yourself. Readings that are already
+  here keep the time they have.
 - **Corrections** are entries whose numbers differ from yours. The numbers in
   the file replace them.
 - Entries that are **already here** are skipped.
@@ -92,7 +96,7 @@ An import never deletes a reading.
 }
 ```
 
-`measured_at` is there only when the exact time is known.
+`measured_at` is missing only for old readings that were stored without a time.
 
 ## Your time zone
 

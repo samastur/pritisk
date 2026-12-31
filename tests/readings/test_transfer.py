@@ -138,6 +138,25 @@ def test_a_correction_keeps_the_exact_time(ana: User) -> None:
     assert (reading.systolic, reading.measured_at) == (125, measured_at)
 
 
+def test_new_entries_without_a_time_get_the_usual_one(ana: User) -> None:
+    """And are still recognised when the same file comes again."""
+    file = [_entry(), _entry(period="evening")]
+    run_import(ana, file)
+    assert list(Reading.objects.values_list("measured_at", flat=True)) == [
+        datetime(2026, 1, 5, 7, tzinfo=UTC),
+        datetime(2026, 1, 5, 19, tzinfo=UTC),
+    ]
+    assert _counts(ana, *file) == {"unchanged": 2}
+
+
+def test_an_import_does_not_invent_times_for_old_readings(ana: User) -> None:
+    """One stored without a time stays so, even when corrected."""
+    reading = _store(ana, date(2026, 1, 5), 121)
+    run_import(ana, [_entry(systolic=125)])
+    reading.refresh_from_db()
+    assert (reading.systolic, reading.measured_at) == (125, None)
+
+
 def test_exact_times_are_matched_before_labels(ana: User) -> None:
     """A label cannot take a reading that a time in the file points to."""
     measured_at = datetime(2026, 1, 5, 6, 30, tzinfo=UTC)
@@ -173,7 +192,8 @@ def test_unusable_entries_are_reported(ana: User, entry: object, message: str) -
 def test_an_export_can_be_imported_elsewhere(ana: User, bor: User) -> None:
     """Dates, labels and exact times survive, even across time zones."""
     late = datetime(2026, 6, 1, 22, 30, tzinfo=UTC)
-    _store(ana, date(2026, 1, 5))
+    early = resolve_moment(ana.zone, day=date(2026, 1, 5), period=Period.MORNING)
+    add_reading(ana, early, Measurement(121, 79, 61))
     add_reading(
         ana, resolve_moment(ana.zone, measured_at=late), Measurement(125, 80, 60)
     )

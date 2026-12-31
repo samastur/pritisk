@@ -98,11 +98,11 @@ def test_adding_an_older_reading_by_its_date(
     cara_page.locator("#add-form").get_by_role("button", name="Save").click()
 
     expect(cara_page.locator("#add-form [data-message]")).to_contain_text(
-        "Thu, 29 Feb 2024, evening"
+        "Thu, 29 Feb 2024, 20:00"
     )
     reading = Reading.objects.get(user=cara)
     assert (reading.date, reading.period) == (date(2024, 2, 29), "evening")
-    assert reading.measured_at is None
+    assert reading.measured_at == datetime(2024, 2, 29, 19, tzinfo=UTC)
 
 
 def test_adding_an_older_reading_by_its_time(

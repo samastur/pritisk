@@ -78,7 +78,7 @@ def test_three_numbers_are_enough(api: Api) -> None:
     [
         (
             {"date": "2019-08-02", "period": "evening"},
-            ("2019-08-02", "evening", None),
+            ("2019-08-02", "evening", "2019-08-02T20:00:00+02:00"),
         ),
         (
             {"measured_at": "2026-07-01T04:15:00Z"},
@@ -95,7 +95,7 @@ def test_three_numbers_are_enough(api: Api) -> None:
     ],
 )
 def test_older_readings_can_be_added(
-    api: Api, time_fields: dict[str, str], expected: tuple[str, str, str | None]
+    api: Api, time_fields: dict[str, str], expected: tuple[str, str, str]
 ) -> None:
     """With a date and label, or with an exact time."""
     status, body = api.post(**time_fields)

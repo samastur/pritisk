@@ -61,6 +61,8 @@ class Entry:
     kind: Kind = Kind.NEW
     # The stored reading it matches, if there is one.
     reading: Reading | None = None
+    # The file has no time, so the one in the moment is only a guess.
+    time_assumed: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,7 +134,7 @@ def _read_entry(user: User, raw: object) -> Entry:
         if given.date is None:
             raise ValueError
         moment = resolve_moment(user.zone, day=given.date, period=given.period)
-        return Entry(moment, measurement)
+        return Entry(moment, measurement, time_assumed=True)
     moment = resolve_moment(
         user.zone, measured_at=given.measured_at, period=given.period
     )
@@ -197,10 +199,10 @@ def plan_import(user: User, raw_entries: Iterable[object]) -> Plan:
     labelled: defaultdict[Slot, list[Entry]] = defaultdict(list)
     for entry in plan.entries:
         moment = entry.moment
-        if moment.measured_at is not None:
-            timed[moment.measured_at].append(entry)
-        else:
+        if entry.time_assumed or moment.measured_at is None:
             labelled[moment.date, moment.period].append(entry)
+        else:
+            timed[moment.measured_at].append(entry)
 
     stored: defaultdict[Slot, list[Reading]] = defaultdict(list)
     # Ordered: within a label, readings without a time come first.

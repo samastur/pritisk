@@ -39,10 +39,13 @@ say when it was taken:
 |---|---|
 | nothing | Now. |
 | `measured_at` | An exact time, such as `2027-01-05T07:30:00+01:00`. |
-| `date` and `period` | A day and `morning` or `evening`, with no exact time. |
+| `date` and `period` | A day and `morning` or `evening`, when the time is not known. |
 
 - A time without an offset is in your own time zone, the one on the **Account**
   page.
+- With a date and a period, the time is taken to be 08:00 for `morning` and
+  20:00 for `evening`, in your time zone. If that is still to come today, it is
+  the current time.
 - With an exact time, the date and the label are worked out in your time zone.
   Before noon is morning, the rest is evening. Send `period` as well to choose
   the label yourself.
@@ -54,7 +57,8 @@ say when it was taken:
 
 When correcting a reading with `PUT`, leaving out the time keeps it as it is.
 
-The answer looks like this. `measured_at` is `null` when only the day is known.
+The answer looks like this. `measured_at` is `null` only for old readings that
+were stored without a time.
 
 ```json
 {
@@ -72,8 +76,8 @@ The answer looks like this. `measured_at` is `null` when only the day is known.
 
 If a request fails halfway, send it again with the same `measured_at`. The same
 numbers for the same time are stored once: the first request answers `201`, a
-repeated one `200` with the stored reading. Readings without an exact time are
-stored each time they are sent, because two equal ones can both be real.
+repeated one `200` with the stored reading. The same goes for a time that was
+assumed from `date` and `period`.
 
 ## Errors
 

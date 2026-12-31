@@ -44,7 +44,9 @@ def test_moving_readings_in_and_out(
     with cara_page.expect_download() as download:
         cara_page.get_by_role("link", name="Download").click()
     exported = json.loads(download.value.path().read_text("utf-8"))
-    assert exported["measurements"] == [entry]
+    assert exported["measurements"] == [
+        {**entry, "measured_at": "2026-01-05T08:00:00+01:00"}
+    ]
 
 
 def test_a_correction_shows_both_values_on_a_phone(

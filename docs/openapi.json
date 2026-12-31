@@ -83,7 +83,7 @@
                 "type": "null"
               }
             ],
-            "description": "The day, when the exact time is not known. Needs period.",
+            "description": "The day, when the exact time is not known. Needs period, and the time is taken to be 08:00 for morning or 20:00 for evening.",
             "title": "Date"
           },
           "diastolic": {
@@ -160,7 +160,7 @@
                 "type": "null"
               }
             ],
-            "description": "In the user's time zone, or null if only the date is known.",
+            "description": "In the user's time zone. Null only for old readings that were stored without a time.",
             "title": "Measured At"
           },
           "period": {

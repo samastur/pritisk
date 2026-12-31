@@ -104,7 +104,42 @@ def test_a_label_beats_the_clock() -> None:
 def test_years_old_readings_are_welcome() -> None:
     """There is no limit on catching up."""
     moment = resolve_moment(LJUBLJANA, day=date(2009, 3, 1), period=Period.EVENING)
-    assert moment == Moment(date(2009, 3, 1), Period.EVENING)
+    assert moment.date == date(2009, 3, 1)
+
+
+@pytest.mark.usefixtures("now")
+@pytest.mark.parametrize(
+    ("day", "period", "expected"),
+    [
+        (date(2026, 1, 4), Period.MORNING, datetime(2026, 1, 4, 7, tzinfo=UTC)),
+        (date(2026, 1, 4), Period.EVENING, datetime(2026, 1, 4, 19, tzinfo=UTC)),
+        # Summer time.
+        (date(2026, 7, 1), Period.MORNING, datetime(2026, 7, 1, 6, tzinfo=UTC)),
+        (date(2026, 7, 1), Period.EVENING, datetime(2026, 7, 1, 18, tzinfo=UTC)),
+    ],
+)
+def test_an_unknown_time_is_eight_oclock(
+    day: date, period: Period, expected: datetime
+) -> None:
+    """In the morning or in the evening, where the user is."""
+    moment = resolve_moment(LJUBLJANA, day=day, period=period)
+    assert moment == Moment(day, period, expected)
+
+
+@pytest.mark.parametrize(
+    ("zone", "period"),
+    [
+        # The clock stands at 03:00 in New York and at 13:30 in Kolkata.
+        ("America/New_York", Period.MORNING),
+        ("Asia/Kolkata", Period.EVENING),
+    ],
+)
+def test_an_assumed_time_is_never_in_the_future(
+    now: datetime, zone: str, period: Period
+) -> None:
+    """Before eight o'clock has come, the reading is from now."""
+    moment = resolve_moment(ZoneInfo(zone), day=date(2027, 1, 5), period=period)
+    assert moment == Moment(date(2027, 1, 5), period, now)
 
 
 def test_the_future_is_refused(now: datetime) -> None:
@@ -191,7 +226,7 @@ def test_twins_of_different_users_are_unrelated(
 
 
 def test_several_readings_can_share_a_morning(ana: User) -> None:
-    """Without a time, equal readings are both kept."""
+    """Old readings without a time are never taken for one another."""
     moment = Moment(date(2027, 1, 5), Period.MORNING)
     add_reading(ana, moment, NUMBERS)
     add_reading(ana, moment, NUMBERS)
@@ -229,6 +264,18 @@ def test_correcting_numbers_keeps_the_time(ana: User, now: datetime) -> None:
         then.date, Period.MORNING, then.measured_at
     )
     assert resolve_change(reading, LJUBLJANA, measured_at=now).measured_at == now
+
+
+@pytest.mark.usefixtures("now")
+def test_an_old_reading_without_a_time_gets_one_with_a_new_date(ana: User) -> None:
+    """Correcting only its numbers does not invent a time."""
+    then = Moment(date(2026, 1, 4), Period.MORNING)
+    reading = add_reading(ana, then, NUMBERS)[0]
+    assert resolve_change(reading, LJUBLJANA) == then
+    moved = resolve_change(
+        reading, LJUBLJANA, day=date(2026, 1, 3), period=Period.MORNING
+    )
+    assert moved.measured_at == datetime(2026, 1, 3, 7, tzinfo=UTC)
 
 
 @pytest.mark.usefixtures("now")

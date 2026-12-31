@@ -17,9 +17,10 @@ class Period(models.TextChoices):
 class Reading(models.Model):
     """One blood pressure and pulse measurement.
 
-    Every reading has a date and a label. Some also have the exact moment,
-    from which the two were worked out in the user's time zone when the
-    reading was entered; they do not move if the user later does.
+    Every reading has a date and a label, in the user's time zone when the
+    reading was entered; they do not move if the user later does. It also
+    has a time, which services.py assumes if nobody gave it. Only readings
+    from before it did so can lack one.
 
     Several readings may share a date and label. Rules about what makes a
     reading valid live in services.py, where the API, the import and the
